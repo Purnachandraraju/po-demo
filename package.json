@@ -1,20 +1,93 @@
 {
   "name": "po-demo",
   "version": "1.0.0",
-  "description": "Welcome to your new CAP project.",
+  "description": "Basic Purchase Order Info Agent using SAP S/4HANA API_PURCHASEORDER_PROCESS_SRV_0001",
   "main": "index.js",
   "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch",
+    "dev": "cds watch",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Purnachandraraju/po-demo.git"
   },
-  "keywords": [],
+  "keywords": [
+    "sap-cap",
+    "purchase-order",
+    "agent"
+  ],
   "author": "",
   "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/Purnachandraraju/po-demo/issues"
+  "dependencies": {
+    "@cap-js/agents": "^0.9.8",
+    "@cap-js/postgres": "^3.1.1",
+    "@sap-cloud-sdk/connectivity": "^4.9.1",
+    "@sap-cloud-sdk/http-client": "^4.9.1",
+    "@sap-cloud-sdk/resilience": "^4.9.1",
+    "@sap/cds": "^10.1.1",
+    "dotenv": "^17.4.2",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
   },
-  "homepage": "https://github.com/Purnachandraraju/po-demo#readme"
+  "devDependencies": {
+    "@sap/cds-dk": "^10"
+  },
+  "cds": {
+    "agents": {
+      "params": {
+        "max_tokens": 16384,
+        "temperature": 0
+      }
+    },
+    "requires": {
+      "auth": {
+        "kind": "dummy"
+      },
+      "db": {
+        "kind": "postgres",
+        "impl": "@cap-js/postgres",
+        "credentials": {
+          "host": "localhost",
+          "port": 5434,
+          "database": "po-demo-db",
+          "user": "postgres",
+          "password": "postgres"
+        }
+      },
+      "llm": {
+        "kind": "aicore",
+        "contentFilter": false,
+        "model": "gpt-4.1-mini",
+        "resourceGroup": "default",
+        "params": {
+          "max_tokens": 16384,
+          "temperature": 0
+        }
+      },
+      "gpt-llm": {
+        "kind": "aicore",
+        "contentFilter": false,
+        "model": "gpt-4.1-mini",
+        "resourceGroup": "default",
+        "params": {
+          "max_tokens": 16384,
+          "temperature": 0
+        }
+      },
+      "API_PURCHASEORDER_PROCESS_SRV_0001": {
+        "kind": "odata-v2",
+        "model": "srv/external/API_PURCHASEORDER_PROCESS_SRV_0001",
+        "csrf": true,
+        "csrfInBatch": true,
+        "[production]": {
+          "credentials": {
+            "destination": "S4HANA_JOULE",
+            "path": "/sap/opu/odata/sap/API_PURCHASEORDER_PROCESS_SRV"
+          }
+        }
+      }
+    }
+  }
 }
